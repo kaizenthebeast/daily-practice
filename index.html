@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stopwatch UI</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="stopwatch">
+        <div class="title">STOPWATCH</div>
+
+        <div class="time-display">
+            00:00:00.00
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-start">Start</button>
+            <button class="btn btn-stop">Stop</button>
+            <button class="btn btn-reset">Reset</button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.querySelector(".time-display");
+        const startBtn = document.querySelector('.btn-start');
+        const resetBtn = document.querySelector('.btn-reset');
+        const stopBtn = document.querySelector('.btn-stop');
+
+        let startTime = 0;
+        let elapsedTime = 0;
+        let running = false;
+        let rafId = null;
+
+
+        // create a time value
+
+        function formatTime(ms) {
+            const totalSeconds = Math.floor(ms / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            const centiseconds = Math.floor((ms % 1000) / 10);
+
+            return (
+                String(hours).padStart(2, "0") + ":" +
+                String(minutes).padStart(2, "0") + ":" +
+                String(seconds).padStart(2, "0") + "." +
+                String(centiseconds).padStart(2, "0")
+            );
+        }
+
+        function update(){
+            if(!running){
+                return;
+            }
+            const now = performance.now();
+            elapsedTime = now - startTime;
+            display.textContent = formatTime(elapsedTime);
+            rafId = requestAnimationFrame(update);
+        }
+
+        startBtn.addEventListener('click', () => {
+           if(running){
+            return;
+           }
+           running = true;
+           startTime  = performance.now() - elapsedTime;
+           rafId = requestAnimationFrame(update);
+        })
+
+        stopBtn.addEventListener('click', () => {
+            running = false;
+            cancelAnimationFrame(rafId);
+        })
+
+        resetBtn.addEventListener('click', () => {
+            running = false;
+            cancelAnimationFrame(rafId);
+            elapsedTime = 0;
+            display.textContent = "00:00:00.00"
+        })
+
+
+    </script>
+</body>
+
+</html>
